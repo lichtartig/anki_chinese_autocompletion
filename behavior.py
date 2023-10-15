@@ -343,7 +343,7 @@ def update_fields(note, focus_field, fields):
     updated = False
 
     for f in fields:
-        if note[f] != copy[f]:
+        if note[f] == "" and note[f] != copy[f]:
             note[f] = copy[f]
             updated = True
 
