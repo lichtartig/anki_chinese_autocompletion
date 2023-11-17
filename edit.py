@@ -2,20 +2,20 @@
 # Copyright © 2012-2013 Thomas TEMPÉ <thomas.tempe@alysse.org>
 # Copyright © 2017-2019 Joseph Lorimer <joseph@lorimer.me>
 #
-# This file is part of Chinese Support Redux.
+# This file is part of Chinese Support 3.
 #
-# Chinese Support Redux is free software: you can redistribute it and/or modify
+# Chinese Support 3 is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version.
 #
-# Chinese Support Redux is distributed in the hope that it will be useful, but
+# Chinese Support 3 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
 # more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# Chinese Support Redux.  If not, see <https://www.gnu.org/licenses/>.
+# Chinese Support 3.  If not, see <https://www.gnu.org/licenses/>.
 
 from anki.hooks import addHook
 from aqt import mw
@@ -48,7 +48,7 @@ class EditManager:
     def onToggle(self, editor):
         self.buttonOn = not self.buttonOn
 
-        mid = str(editor.note.model()['id'])
+        mid = str(editor.note.note_type()['id'])
 
         if self.buttonOn and mid not in config['enabledModels']:
             config['enabledModels'].append(mid)
@@ -58,7 +58,7 @@ class EditManager:
         config.save()
 
     def updateButton(self, editor):
-        enabled = str(editor.note.model()['id']) in config['enabledModels']
+        enabled = str(editor.note.note_type()['id']) in config['enabledModels']
 
         if (enabled and not self.buttonOn) or (not enabled and self.buttonOn):
             editor.web.eval('toggleEditorButton(chineseSupport);')
@@ -68,7 +68,7 @@ class EditManager:
         if not self.buttonOn:
             return False
 
-        allFields = mw.col.models.fieldNames(note.model())
+        allFields = mw.col.models.field_names(note.note_type())
         field = allFields[index]
 
         if update_fields(note, field, allFields):
@@ -83,7 +83,7 @@ class EditManager:
 def append_tone_styling(editor):
     js = 'var css = document.styleSheets[0];'
 
-    for line in editor.note.model()['css'].split('\n'):
+    for line in editor.note.note_type()['css'].split('\n'):
         if line.startswith('.tone'):
             js += 'css.insertRule("{}", css.cssRules.length);'.format(
                 line.rstrip())

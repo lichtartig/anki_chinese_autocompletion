@@ -2,34 +2,33 @@
 # Copyright © 2017-2020 Joseph Lorimer <joseph@lorimer.me>
 # Copyright © 2020 Joe Minicucci <https://joeminicucci.com>
 #
-# This file is part of Chinese Support Redux.
+# This file is part of Chinese Support 3.
 #
-# Chinese Support Redux is free software: you can redistribute it and/or modify
+# Chinese Support 3 is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version.
 #
-# Chinese Support Redux is distributed in the hope that it will be useful, but
+# Chinese Support 3 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
 # more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# Chinese Support Redux.  If not, see <https://www.gnu.org/licenses/>.
+# Chinese Support 3.  If not, see <https://www.gnu.org/licenses/>.
 
 from functools import partial
 
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtWidgets import QAction, QActionGroup, QMenu
-from anki.lang import _
 from aqt import mw
 from aqt.utils import openLink
+from aqt.qt import QAction, QActionGroup, QMenu, QKeySequence
 
 from .about import CSR_GITHUB_URL, showAbout
 from .fill import (
     bulk_fill_all,
     bulk_fill_classifiers,
     bulk_fill_defs,
+    bulk_fill_frequency,
     bulk_fill_hanzi,
     bulk_fill_silhouette,
     bulk_fill_sound,
@@ -43,7 +42,7 @@ SPEECH_ENGINES = {
     'Baidu Translate': 'baidu|zh',
     'Google Mandarin (PRC)': 'google|zh-CN',
     'Google Mandarin (Taiwan)': 'google|zh-TW',
-    'Amazon Polly' : 'aws|Zhiyu',
+    'Amazon Polly': 'aws|Zhiyu',
     'Disabled': None,
 }
 
@@ -75,24 +74,23 @@ def load_menu():
         )
 
     add_menu('Chinese::Bulk Fill')
-    add_menu_item('Chinese::Bulk Fill', _('Hanzi'), bulk_fill_hanzi)
-    add_menu_item(
-        'Chinese::Bulk Fill', _('Transcription'), bulk_fill_transcript
-    )
-    add_menu_item('Chinese::Bulk Fill', _('Definitions'), bulk_fill_defs)
-    add_menu_item('Chinese::Bulk Fill', _('Classifiers'), bulk_fill_classifiers)
-    add_menu_item('Chinese::Bulk Fill', _('Sound'), bulk_fill_sound)
-    add_menu_item('Chinese::Bulk Fill', _('Silhouette'), bulk_fill_silhouette)
-    add_menu_item('Chinese::Bulk Fill', _('Usage'), bulk_fill_usage)
-    add_menu_item('Chinese::Bulk Fill', _('All'), bulk_fill_all)
+    add_menu_item('Chinese::Bulk Fill', ('Hanzi'), bulk_fill_hanzi)
+    add_menu_item('Chinese::Bulk Fill', ('Definitions'), bulk_fill_defs)
+    add_menu_item('Chinese::Bulk Fill', ('Transcripts'), bulk_fill_transcript)
+    add_menu_item('Chinese::Bulk Fill', ('Classifiers'), bulk_fill_classifiers)
+    add_menu_item('Chinese::Bulk Fill', ('Sound'), bulk_fill_sound)
+    add_menu_item('Chinese::Bulk Fill', ('Silhouette'), bulk_fill_silhouette)
+    add_menu_item('Chinese::Bulk Fill', ('Frequency'), bulk_fill_frequency)
+    add_menu_item('Chinese::Bulk Fill', ('Usage'), bulk_fill_usage)
+    add_menu_item('Chinese::Bulk Fill', ('All'), bulk_fill_all)
 
     add_menu('Chinese::Help')
     add_menu_item(
         'Chinese::Help',
-        _('Report a bug or make a feature request'),
+        ('Report a bug or make a feature request'),
         lambda: openLink(CSR_GITHUB_URL + '/issues'),
     )
-    add_menu_item('Chinese::Help', _('About...'), showAbout)
+    add_menu_item('Chinese::Help', ('About...'), showAbout)
 
 
 def unload_menu():

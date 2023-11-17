@@ -2,20 +2,20 @@
 # Copyright © 2017-2020 Joseph Lorimer <joseph@lorimer.me>
 # Copyright © 2020 Joe Minicucci <https://joeminicucci.com>
 #
-# This file is part of Chinese Support Redux.
+# This file is part of Chinese Support 3.
 #
-# Chinese Support Redux is free software: you can redistribute it and/or modify
+# Chinese Support 3 is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version.
 #
-# Chinese Support Redux is distributed in the hope that it will be useful, but
+# Chinese Support 3 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
 # more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# Chinese Support Redux.  If not, see <https://www.gnu.org/licenses/>.
+# Chinese Support 3.  If not, see <https://www.gnu.org/licenses/>.
 
 from .color import colorize, colorize_dict, colorize_fuse
 from .freq import get_frequency
@@ -81,7 +81,7 @@ def fill_def(hanzi, note, lang):
 
     definition = ''
     if get_first(config['fields'][field], note) == '':
-        definition = translate(hanzi, lang)
+        definition = translate(hanzi, lang).rstrip('<br>\n')
         if definition:
             definition += classifier + alt
             set_all(config['fields'][field], note, to=definition)
@@ -228,7 +228,7 @@ def fill_simp(hanzi, note):
     if s is not None and s != hanzi:
         set_all(config['fields']['simplified'], note, to=s)
     else:
-        set_all(config['fields']['simplified'], note, to='')
+        set_all(config['fields']['simplified'], note, to=hanzi)
 
 
 def fill_trad(hanzi, note):
@@ -239,16 +239,19 @@ def fill_trad(hanzi, note):
     if t is not None and t != hanzi:
         set_all(config['fields']['traditional'], note, to=t)
     else:
-        set_all(config['fields']['traditional'], note, to='')
+        set_all(config['fields']['traditional'], note, to=hanzi)
 
 
-def fill_frequency(hanzi, note):
+def fill_frequency(hanzi, note) -> bool:
     if get_first(config['fields']['frequency'], note) == '':
         set_all(
             config['fields']['frequency'],
             note,
             to=get_frequency(get_simp(hanzi)),
         )
+        return True
+
+    return False
 
 
 def fill_ruby(hanzi, note, trans_group, ruby_group):

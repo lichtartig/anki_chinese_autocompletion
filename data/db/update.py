@@ -3,20 +3,20 @@
 # Copyright © 2012-2015 Thomas TEMPÉ <thomas.tempe@alysse.org>
 # Copyright © 2019 Joseph Lorimer <joseph@lorimer.me>
 # Copyright © 2020 Joe Minicucci <https://joeminicucci.com>
-# This file is part of Chinese Support Redux.
+# This file is part of Chinese Support 3.
 #
-# Chinese Support Redux is free software: you can redistribute it and/or modify
+# Chinese Support 3 is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version.
 #
-# Chinese Support Redux is distributed in the hope that it will be useful, but
+# Chinese Support 3 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
 # more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# Chinese Support Redux.  If not, see <https://www.gnu.org/licenses/>.
+# Chinese Support 3.  If not, see <https://www.gnu.org/licenses/>.
 
 from argparse import ArgumentParser
 from os import remove, walk
@@ -29,7 +29,7 @@ from bz2 import BZ2File
 from csv import reader
 from tarfile import open as taropen
 from zipfile import ZipFile, ZIP_DEFLATED
-import yaspin
+from yaspin import yaspin
 
 DATA_DIR = join(abspath(dirname(abspath(__file__))))
 DB_PATH = join(DATA_DIR, 'chinese.db')
@@ -73,7 +73,7 @@ UNIHAN_INFO = {
 DICT_DEFINITION_INVENTORY = [
     {
         'name': 'CC-CEDICT',
-        'url': 'https://www.mdbg.net/chindict/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip',
+        'url': 'https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip',
         'out_filename': 'cedict_ts.u8',
         'lang': 'english',
     },
@@ -559,7 +559,7 @@ def main():
     parser.add_argument(
         '--download',
         action='store_true',
-        help='download the Unihan and CEDICT dictionaries',
+        help='download the dictionaries',
     )
     parser.add_argument(
         '--populate',
@@ -576,21 +576,49 @@ def main():
         action='store_true',
         help='zip the data directory for backup purposes',
     )
+    parser.add_argument(
+        '--update',
+        action='store_true',
+        help='update (removes, downloads and populates dict)',
+    )
+    parser.add_argument(
+        '--all',
+        action='store_true',
+        help='run all actions',
+    )
     args = parser.parse_args()
 
-    if args.delete and isfile(DB_PATH):
-        remove(DB_PATH)
-        print('Deleted', DB_PATH)
-    if args.download:
+    if args.all:
+        if isfile(DB_PATH):
+            remove(DB_PATH)
+            print('Deleted', DB_PATH)
         download_all()
-    if args.populate:
         populate_all()
-    if args.cleanup:
         cleanup()
-    if args.zip:
         zip_data()
-
-    write_license()
+    elif args.update:
+        if isfile(DB_PATH):
+            remove(DB_PATH)
+            print('Deleted', DB_PATH)
+        download_all()
+        populate_all()
+    else:
+        if args.delete and isfile(DB_PATH):
+            remove(DB_PATH)
+            print('Deleted', DB_PATH)
+        if args.download:
+            download_all()
+        if args.populate:
+            populate_all()
+        if args.cleanup:
+            cleanup()
+        if args.zip:
+            zip_data()
+        
+    try:
+        write_license()
+    except FileNotFoundError:
+        print('No files found, you might need to run with --download first')
 
     if not (args.delete or args.download or args.populate or args.cleanup):
         parser.print_help()

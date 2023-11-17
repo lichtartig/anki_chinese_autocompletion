@@ -4,20 +4,20 @@
 # Copyright © 2017-2020 Joseph Lorimer <joseph@lorimer.me>
 # Copyright © 2020 Joe Minicucci <https://joeminicucci.com>
 #
-# This file is part of Chinese Support Redux.
+# This file is part of Chinese Support 3.
 #
-# Chinese Support Redux is free software: you can redistribute it and/or modify
+# Chinese Support 3 is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by the Free
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version.
 #
-# Chinese Support Redux is distributed in the hope that it will be useful, but
+# Chinese Support 3 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
 # more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# Chinese Support Redux.  If not, see <https://www.gnu.org/licenses/>.
+# Chinese Support 3.  If not, see <https://www.gnu.org/licenses/>.
 
 
 from time import sleep
@@ -31,6 +31,7 @@ from .behavior import (
     fill_all_rubies,
     fill_classifier,
     fill_color,
+    fill_frequency,
     fill_silhouette,
     fill_simp,
     fill_sound,
@@ -80,17 +81,17 @@ def bulk_fill_all():
     if not askUser(prompt):
         return
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
     n_updated = 0
     n_failed = 0  # FIXME
     exclude = config.get_fields(['sound', 'mandarinSound', 'cantoneseSound'])
 
     for i, nid in enumerate(note_ids):
-        note = mw.col.getNote(nid)
+        note = mw.col.get_note(nid)
         fields = [
             f
-            for f in mw.col.models.fieldNames(note.model())
+            for f in mw.col.models.field_names(note.note_type())
             if f not in exclude
         ]
         n_updated += update_fields(note, 'Hanzi', fields)
@@ -102,7 +103,7 @@ def bulk_fill_all():
         }
 
         mw.progress.update(label=msg, value=i)
-        note.flush()
+        mw.col.update_note(note)
 
     mw.progress.finish()
     showInfo(
@@ -130,11 +131,11 @@ def bulk_fill_sound():
     n_updated = 0
     n_failed = 0
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, nid in enumerate(note_ids):
-        orig = mw.col.getNote(nid)
+        orig = mw.col.get_note(nid)
         copy = dict(orig)
 
         if has_any_field(copy, fields) and has_any_field(
@@ -198,11 +199,11 @@ def bulk_fill_transcript():
     d_added_pinyin = 0
     n_updated = 0
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, nid in enumerate(note_ids):
-        note = mw.col.getNote(nid)
+        note = mw.col.get_note(nid)
         copy = dict(note)
 
         if has_any_field(copy, fields) and has_any_field(
@@ -263,11 +264,11 @@ def bulk_fill_defs():
     n_notfilled = 0
     failed_hanzi = []
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, note_id in enumerate(note_ids):
-        note = mw.col.getNote(note_id)
+        note = mw.col.get_note(note_id)
         copy = dict(note)
         hanzi = get_hanzi(copy)
 
@@ -331,11 +332,11 @@ def bulk_fill_classifiers():
     n_updated = 0
     n_failed = 0
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, nid in enumerate(note_ids):
-        note = mw.col.getNote(nid)
+        note = mw.col.get_note(nid)
         copy = dict(note)
         hanzi = get_hanzi(copy)
 
@@ -368,7 +369,7 @@ def bulk_fill_classifiers():
 def bulk_fill_hanzi():
     prompt = PROMPT_TEMPLATE.format(field_names='<i>hanzi</i>', extra_info='')
 
-    fields = config.get_fields(['traditional', 'simplified'])
+    fields = config.get_fields(['traditional', 'simplified', 'colorHanzi'])
 
     if not askUser(prompt):
         return
@@ -376,16 +377,14 @@ def bulk_fill_hanzi():
     d_has_fields = 0
     n_updated = 0
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, nid in enumerate(note_ids):
-        note = mw.col.getNote(nid)
+        note = mw.col.get_note(nid)
         copy = dict(note)
-
-        if has_any_field(copy, fields) and has_any_field(
-            config['fields']['hanzi'], copy
-        ):
+        # fixme, should the line below be updated?
+        if has_any_field(copy, fields) and has_any_field(config['fields']['hanzi'], copy):
             d_has_fields += 1
 
             msg = '''
@@ -423,11 +422,11 @@ def bulk_fill_silhouette():
     d_has_fields = 0
     n_updated = 0
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, nid in enumerate(note_ids):
-        note = mw.col.getNote(nid)
+        note = mw.col.get_note(nid)
         copy = dict(note)
         if has_any_field(config['fields']['silhouette'], copy):
             d_has_fields += 1
@@ -475,11 +474,11 @@ def bulk_fill_usage():
     n_notfilled = 0
     failed_hanzi = []
 
-    note_ids = Finder(mw.col).findNotes('deck:current')
+    note_ids = mw.col.find_notes('deck:current')
     mw.progress.start(immediate=True, min=0, max=len(note_ids))
 
     for i, note_id in enumerate(note_ids):
-        note = mw.col.getNote(note_id)
+        note = mw.col.get_note(note_id)
         copy = dict(note)
         hanzi = get_hanzi(copy)
 
@@ -526,6 +525,87 @@ def bulk_fill_usage():
             'chinese.db database.\n'
             'The following notes failed: \n\n'
             + ', '.join(failed_hanzi)
+        )
+        showText(failed_msg, copyBtn=True)
+    mw.progress.finish()
+    showInfo(msg)
+
+
+def bulk_fill_frequency():
+    prompt = PROMPT_TEMPLATE.format(field_names="<i>frequency</i>", extra_info="")
+
+    progress_msg_template = """
+            <b>Processing:</b> %(hanzi)s<br>
+            <b>Chinese notes:</b> %(has_fields)d<br>
+            <b>Cards with Frequency added:</b> %(filled)d<br>
+            <b>Cards with no Frequency added:</b> %(not_filled)d<br>
+            <b>Failed:</b> %(failed)d"""
+
+    target_fields = config.get_fields(["frequency"])
+    hanzi_fields = config.get_fields(["hanzi"])
+
+    if not askUser(prompt):
+        return
+
+    n_processed = 0
+    n_updated = 0
+    n_failed = 0
+    n_notfilled = 0
+    failed_hanzi = []
+
+    note_ids = mw.col.find_notes("deck:current")
+    mw.progress.start(immediate=True, min=0, max=len(note_ids))
+
+    for i, note_id in enumerate(note_ids):
+        note = mw.col.get_note(note_id)
+        copy = dict(note)
+
+        # Ensure note type has hanzi present
+        hanzi = None
+        if has_any_field(copy, hanzi_fields):
+            hanzi = get_hanzi(copy)
+
+        if has_any_field(copy, target_fields) and hanzi:
+            n_processed += 1
+
+            try:
+                if all_fields_empty(copy, target_fields):
+                    filled = fill_frequency(hanzi, copy)
+                    if filled:
+                        n_updated += 1
+                    else:
+                        n_notfilled += 1
+            except:
+                n_failed += 1
+                failed_hanzi.append(hanzi)
+
+            msg = progress_msg_template % {
+                "hanzi": hanzi,
+                "has_fields": n_processed,
+                "filled": n_updated,
+                "not_filled": n_notfilled,
+                "failed": n_failed,
+            }
+            mw.progress.update(label=msg, value=i)
+
+            save_note(note, copy)
+
+    msg = """
+    <b>Frequency Additions Complete</b><br>
+    <b>Chinese Notes:</b> %(has_fields)d<br>
+    <b>Frequency Fields Filled:</b> %(filled)d<br>
+    <b>Frequency Fields Not Filled:</b> %(not_filled)d<br>
+    <b>Failed:</b> %(failed)d""" % {
+        "has_fields": n_processed,
+        "filled": n_updated,
+        "not_filled": n_notfilled,
+        "failed": n_failed,
+    }
+    if n_failed > 0:
+        failed_msg = (
+            "Frequency may not be available in the database's data set. "
+            "Custom data can be added to the data/freq/internet-zh file."
+            "The following notes failed: \n\n" + ", ".join(failed_hanzi)
         )
         showText(failed_msg, copyBtn=True)
     mw.progress.finish()
