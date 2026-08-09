@@ -2,13 +2,9 @@
 import os
 import sys
 
-try:
-    import pkg_resources
-    get_module_res = lambda *res: pkg_resources.resource_stream(__name__,
-                                                                os.path.join(*res))
-except ImportError:
-    get_module_res = lambda *res: open(os.path.normpath(os.path.join(
-                            os.getcwd(), os.path.dirname(__file__), *res)), 'rb')
+def get_module_res(*res):
+    dict_path = os.path.join(os.path.dirname(__file__), *res)
+    return open(dict_path, 'rb')
 
 PY2 = sys.version_info[0] == 2
 
